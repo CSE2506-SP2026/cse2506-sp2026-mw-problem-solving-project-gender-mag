@@ -475,6 +475,7 @@ function standardLoad(location, extraWork) {
         if (typeof extraWork === 'function') {
             extraWork();
         }
+        addExplanationIcons();
     });
 }
 
@@ -482,3 +483,126 @@ function standardLoad(location, extraWork) {
  * Set up document on ready.
  */
 $document.ready(setUpInitial);
+
+function addExplanationIcons() {
+  // remove old icons first so they do not duplicate
+  document.querySelectorAll(".feature-info-icon").forEach(icon => icon.remove());
+
+  function makeInfoIcon(explanation) {
+    const info = document.createElement("span");
+    info.className = "feature-info-icon";
+    info.textContent = "ⓘ";
+    info.setAttribute("data-explanation", explanation);
+    info.style.marginLeft = "8px";
+    info.style.cursor = "pointer";
+    info.style.display = "inline-block";
+    info.style.fontSize = "0.9em";
+
+    info.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      showExplanationPopup(
+        info.getAttribute("data-explanation"),
+        ev.pageX,
+        ev.pageY
+      );
+    });
+
+    return info;
+  }
+
+  // helper: append an info icon after an element found by ID
+  function addIconById(id, explanation) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.insertAdjacentElement(
+        "afterend",
+        makeInfoIcon(explanation)
+      );
+    }
+  }
+
+  // 1) Permissions tab
+  addIconById("adv_permissions_tab_elem",
+    "This tab lists the explicit permission entries attached to this item. It helps you see who has access and whether those entries are inherited or directly assigned."
+  );
+
+  // 2) Owner tab
+  addIconById("adv_owner_tab_elem",
+    "The owner is the account that controls this object at a high level. Owners often have the ability to view or change permissions even when other users cannot."
+  );
+
+  // 3) Effective Permissions tab
+  addIconById("adv_effective_tab_elem",
+    "Effective permissions show the access a selected user or group actually has after the system considers all relevant permission settings together. This helps you see the final result instead of checking each entry one by one."
+  );
+
+  // 4) Inherited from column header
+  addIconById("adv_perm_header_inherited",
+    "This column shows where a permission came from. If a permission is inherited, it came from a parent folder or higher-level object. If it says not inherited, that permission was set directly on this item."
+  );
+
+  // 5) Include inheritable permissions checkbox label
+  addIconById("adv_perm_inheritance_label",
+    "Turn this on to let this item receive permissions from its parent. This can make permission management simpler because the item follows the broader access rules above it."
+  );
+
+  // 6) Replace child permissions checkbox label
+  addIconById("adv_perm_replace_child_permissions_label",
+    "Use this when you want child files and folders to stop using their own separate permission entries and instead inherit from this object. This can change access for many items at once, so it should be used carefully."
+  );
+
+  // 7) Edit button in advanced dialog
+  addIconById("adv_perm_edit",
+    "Edit lets you change the currently selected permission entry. This is useful when you want to revise an existing rule instead of adding a new one."
+  );
+
+  // 8) Add user button in permissions dialog
+  addIconById("perm_add_user_button",
+    "Add lets you create a new permission entry for a user or group."
+  );
+
+  // 9) Remove user button in permissions dialog
+  addIconById("perm_remove_user",
+    "Remove deletes the selected permission entry from this item."
+  );
+
+  // 10) Advanced button in permissions dialog
+  addIconById("perm-dialog-advanced-button",
+    "Advanced opens more detailed permission settings, including inheritance and special permissions."
+  );
+}
+
+function showExplanationPopup(text, x, y) {
+  let popup = document.getElementById("feature-explanation-popup");
+
+  if (!popup) {
+    popup = document.createElement("div");
+    popup.id = "feature-explanation-popup";
+    popup.style.position = "absolute";
+    popup.style.maxWidth = "320px";
+    popup.style.padding = "12px";
+    popup.style.background = "white";
+    popup.style.border = "1px solid #666";
+    popup.style.boxShadow = "0 2px 6px rgba(0,0,0,0.2)";
+    popup.style.zIndex = "9999";
+    popup.style.lineHeight = "1.4";
+    popup.style.borderRadius = "6px";
+    document.body.appendChild(popup);
+  }
+
+  popup.textContent = text;
+  popup.style.left = x + "px";
+  popup.style.top = y + "px";
+  popup.style.display = "block";
+}
+
+document.addEventListener("click", function(e) {
+  const popup = document.getElementById("feature-explanation-popup");
+  if (popup && !e.target.classList.contains("feature-info-icon")) {
+    popup.style.display = "none";
+  }
+});
+
+window.addEventListener("load", function() {
+  addExplanationIcons();
+});
